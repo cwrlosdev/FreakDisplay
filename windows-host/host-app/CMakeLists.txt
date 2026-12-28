@@ -43,6 +43,14 @@ target_include_directories(FreakDisplayHost PRIVATE
     ${IMGUI_DIR}/backends
 )
 
+# NOMINMAX: stops <windows.h> from defining max()/min() macros that break
+# every std::max/std::min call in the codebase (this is what caused the
+# cascading Encoder.cpp errors in CI). WIN32_LEAN_AND_MEAN: stops
+# <windows.h> from pulling in the old <winsock.h> automatically, which
+# would otherwise conflict with NetworkServer.h's <winsock2.h> include the
+# first time both end up in the same translation unit (main.cpp).
+target_compile_definitions(FreakDisplayHost PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN UNICODE _UNICODE)
+
 target_link_libraries(FreakDisplayHost PRIVATE
     SDL2::SDL2 SDL2::SDL2main
     opengl32
