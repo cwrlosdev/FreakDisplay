@@ -15,34 +15,33 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up MSVC developer environment (x64)
-        uses: ilammy/msvc-dev-cmd@v1
-        with:
-          arch: x64
-
       - name: Clone and bootstrap vcpkg
+        shell: pwsh
         run: |
           git clone https://github.com/microsoft/vcpkg
           .\vcpkg\bootstrap-vcpkg.bat
 
       - name: Install SDL2 via vcpkg
+        shell: pwsh
         run: .\vcpkg\vcpkg install sdl2:x64-windows
 
-      - name: Configure (CMake + Ninja)
+      - name: Configure (CMake + Visual Studio 2022)
+        shell: pwsh
         working-directory: windows-host/host-app
-        run: >
-          cmake -B build -S . -G "Ninja" -DCMAKE_BUILD_TYPE=Release
-          -DCMAKE_TOOLCHAIN_FILE=${{ github.workspace }}\vcpkg\scripts\buildsystems\vcpkg.cmake
+        run: |
+          cmake -B build -S . -G "Visual Studio 17 2022" -A x64 "-DCMAKE_TOOLCHAIN_FILE=$env:GITHUB_WORKSPACE\vcpkg\scripts\buildsystems\vcpkg.cmake"
 
       - name: Build (Release)
+        shell: pwsh
         working-directory: windows-host/host-app
-        run: cmake --build build
+        run: cmake --build build --config Release
 
       - name: Collect the output (exe + required DLL)
+        shell: pwsh
         run: |
-          mkdir dist
-          copy windows-host\host-app\build\FreakDisplayHost.exe dist\
-          copy vcpkg\installed\x64-windows\bin\SDL2.dll dist\
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item windows-host\host-app\build\Release\FreakDisplayHost.exe dist\
+          Copy-Item vcpkg\installed\x64-windows\bin\SDL2.dll dist\
 
       - name: Upload build as a downloadable artifact
         uses: actions/upload-artifact@v4
