@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=FreakDisplay
+Comment=Use this computer as an extended monitor for a Windows PC
+Exec=/usr/bin/freakdisplay-client
+Terminal=false
+Categories=Utility;Network;
+StartupNotify=true

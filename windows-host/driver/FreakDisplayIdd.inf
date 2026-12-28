@@ -1,0 +1,79 @@
+;
+; FreakDisplayIdd.inf -- Indirect Display Driver for FreakDisplay
+;
+; This INF STAGES the driver into the Windows Driver Store
+; (pnputil /add-driver FreakDisplayIdd.inf /install). It does NOT create the
+; device itself: FreakDisplayHost.exe creates/destroys the virtual monitor
+; on demand via the SwDevice API (SwDeviceCreate/SwDeviceClose), which is why
+; the hardware ID below is a software ("Root\") enumerated ID rather than a
+; real bus-enumerated one. This matches Microsoft's own IddSampleApp pattern.
+;
+
+[Version]
+PnpLockDown = 1
+Signature   = "$Windows NT$"
+ClassGUID   = {4D36E968-E325-11CE-BFC1-08002BE10318}
+Class       = Display
+ClassVer    = 2.0
+Provider    = %ManufacturerName%
+CatalogFile = FreakDisplayIdd.cat
+DriverVer   = ; TODO: stamp with a real date/version at build time (stampinf)
+
+[Manufacturer]
+%ManufacturerName% = Standard, NT$ARCH$.10.0...22000
+
+[Standard.NT$ARCH$.10.0...22000]
+%DeviceName% = FreakDisplayIdd_Install, Root\FreakDisplayIdd
+%DeviceName% = FreakDisplayIdd_Install, FreakDisplayIdd
+
+[SourceDisksFiles]
+FreakDisplayIdd.dll = 1
+
+[SourceDisksNames]
+1 = %DiskName%
+
+; ================== UMDF Device ==================
+
+[FreakDisplayIdd_Install.NT]
+Include   = WUDFRD.inf
+Needs     = WUDFRD.NT
+CopyFiles = UMDriverCopy
+
+[FreakDisplayIdd_Install.NT.hw]
+Include = WUDFRD.inf
+Needs   = WUDFRD.NT.HW
+AddReg  = FreakDisplayIdd_HardwareDeviceSettings
+
+[FreakDisplayIdd_HardwareDeviceSettings]
+HKR,, "UpperFilters", %REG_MULTI_SZ%, "IndirectKmd"
+HKR, "WUDF", "DeviceGroupId", %REG_SZ%, "FreakDisplayIddGroup"
+
+[FreakDisplayIdd_Install.NT.Services]
+Include = WUDFRD.inf
+Needs   = WUDFRD.NT.Services
+
+[FreakDisplayIdd_Install.NT.Wdf]
+UmdfService               = FreakDisplayIdd, FreakDisplayIdd_Install
+UmdfServiceOrder          = FreakDisplayIdd
+UmdfKernelModeClientPolicy = AllowKernelModeClients
+
+[FreakDisplayIdd_Install]
+UmdfLibraryVersion = $UMDFVERSION$
+ServiceBinary      = %12%\UMDF\FreakDisplayIdd.dll
+UmdfExtensions     = IddCx0102
+
+[DestinationDirs]
+UMDriverCopy = 12,UMDF
+
+[UMDriverCopy]
+FreakDisplayIdd.dll
+
+; ================== Generic ==================
+
+[Strings]
+ManufacturerName = "Atlas Dev"
+DiskName         = "FreakDisplay Driver Installation Disk"
+DeviceName       = "FreakDisplay Virtual Monitor"
+
+REG_MULTI_SZ = 0x00010000
+REG_SZ       = 0x00000000

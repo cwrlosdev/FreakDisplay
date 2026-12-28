@@ -1,0 +1,16 @@
+Package: freakdisplay-client
+Version: 1.0.0
+Section: video
+Priority: optional
+Architecture: amd64
+Maintainer: Atlas Dev <contato@atlasdevv.online>
+Depends: libc6, libstdc++6, libsdl2-2.0-0, libavcodec60 | libavcodec59 | libavcodec58, libavutil58 | libavutil57 | libavutil56, libpulse0
+Recommends: libva2, libva-drm2, mesa-va-drivers
+Homepage: https://github.com/atlasdev/freakdisplay
+Description: FreakDisplay client -- use this notebook as a second monitor
+ Receives a low-latency H.264 video stream (and optional audio) from the
+ FreakDisplay Host running on a Windows PC and displays it full-window/
+ full-screen, turning this Lubuntu machine into a real extended monitor.
+ .
+ Includes automatic LAN discovery of the Host, manual IP entry as a
+ fallback, and automatic reconnection if the connection drops.

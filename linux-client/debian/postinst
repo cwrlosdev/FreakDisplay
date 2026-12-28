@@ -1,0 +1,15 @@
+#!/bin/sh
+set -e
+
+if command -v getent >/dev/null 2>&1 && [ -n "${SUDO_USER:-}" ]; then
+    if getent group render >/dev/null 2>&1; then
+        if ! id -nG "$SUDO_USER" 2>/dev/null | grep -qw render; then
+            echo "FreakDisplay: para usar aceleração de hardware (VAAPI) na decodificação,"
+            echo "  adicione seu usuário ao grupo 'render' e faça logout/login:"
+            echo "    sudo usermod -aG render $SUDO_USER"
+            echo "  Sem isso o cliente funciona normalmente, só que decodificando por software."
+        fi
+    fi
+fi
+
+exit 0
