@@ -52,9 +52,14 @@ target_include_directories(FreakDisplayHost PRIVATE
 target_compile_definitions(FreakDisplayHost PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN UNICODE _UNICODE)
 
 target_link_libraries(FreakDisplayHost PRIVATE
-    SDL2::SDL2 SDL2::SDL2main
+    SDL2::SDL2
     opengl32
 )
+
+# The project supplies its own app.manifest with requireAdministrator.
+# Disable the linker's default asInvoker UAC fragment to avoid conflicting
+# execution-level entries when mt.exe merges the manifests.
+target_link_options(FreakDisplayHost PRIVATE "/MANIFESTUAC:NO")
 
 # Console-visible errors during early bring-up: comment the WIN32 keyword
 # above (add_executable) out temporarily if you want a console window for
