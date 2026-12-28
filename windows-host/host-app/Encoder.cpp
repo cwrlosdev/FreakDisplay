@@ -1,6 +1,7 @@
 #include "Encoder.h"
 #include <mferror.h>
 #include <codecapi.h>
+#include <icodecapi.h>
 #include <vector>
 
 #pragma comment(lib, "mfplat.lib")
