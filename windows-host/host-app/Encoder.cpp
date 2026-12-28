@@ -57,7 +57,7 @@ bool H264Encoder::ConfigureTypes(uint32_t width, uint32_t height, uint32_t fps, 
         // lands around 4 Mbps for 1080p60 and 1.5 Mbps for 720p60 -- fine
         // for a LAN link and a reasonable starting point for most content.
         bitrateBps = static_cast<int32_t>(width * height * fps * 0.10);
-        bitrateBps = std::max(500000, std::min(bitrateBps, 20000000));
+        bitrateBps = (std::max)(500000, (std::min)(bitrateBps, 20000000));
     }
 
     ComPtr<IMFMediaType> outputType;
@@ -119,7 +119,7 @@ bool H264Encoder::Initialize(uint32_t width, uint32_t height, uint32_t fps, int3
     m_mfStarted = true;
 
     m_width = width; m_height = height; m_fps = fps;
-    m_frameDuration100ns = 10'000'000LL / std::max<uint32_t>(1, fps);
+    m_frameDuration100ns = 10'000'000LL / (std::max<uint32_t>)(1, fps);
     m_nextTimestamp100ns = 0;
 
     // Enumerate stream IDs (most encoder MFTs are fixed 0/0, but query to be safe)
@@ -210,7 +210,7 @@ bool H264Encoder::EncodeFrame(const uint8_t* yPlane, uint32_t yStride,
             MFT_OUTPUT_STREAM_INFO info = {};
             m_transform->GetOutputStreamInfo(m_outputStreamId, &info);
             ComPtr<IMFMediaBuffer> outMediaBuffer;
-            MFCreateMemoryBuffer(std::max<DWORD>(info.cbSize, total), &outMediaBuffer);
+            MFCreateMemoryBuffer((std::max<DWORD>)(info.cbSize, total), &outMediaBuffer);
             MFCreateSample(&outSample);
             outSample->AddBuffer(outMediaBuffer.Get());
             outBuf.pSample = outSample.Get();

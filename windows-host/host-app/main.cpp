@@ -90,8 +90,8 @@ namespace
 
             uint32_t targetW = kPresets[g_presetIndex].w ? kPresets[g_presetIndex].w : frame.width;
             uint32_t targetH = kPresets[g_presetIndex].h ? kPresets[g_presetIndex].h : frame.height;
-            targetW = std::min(targetW, frame.width);
-            targetH = std::min(targetH, frame.height);
+            targetW = (std::min)(targetW, frame.width);
+            targetH = (std::min)(targetH, frame.height);
             targetW &= ~1u; targetH &= ~1u; // H.264 wants even dimensions
 
             uint32_t targetFps = kFpsOptions[g_fpsCapIndex];

@@ -20,7 +20,7 @@
 
 namespace FreakDisplay
 {
-    inline uint8_t ClampByte(int v) { return static_cast<uint8_t>(std::min(255, std::max(0, v))); }
+    inline uint8_t ClampByte(int v) { return static_cast<uint8_t>((std::min)(255, (std::max)(0, v))); }
 
     // dstY: dstWidth*dstHeight bytes, stride == dstWidth
     // dstUV: interleaved U,V at half resolution, dstWidth*dstHeight/2 bytes, stride == dstWidth
