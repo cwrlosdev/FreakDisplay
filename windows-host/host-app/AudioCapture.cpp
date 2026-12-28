@@ -1,10 +1,21 @@
 #include "AudioCapture.h"
 #include <avrt.h>
+#include <algorithm>
 
 #pragma comment(lib, "avrt.lib")
 
 using namespace FreakDisplay;
 using Microsoft::WRL::ComPtr;
+
+namespace
+{
+    // {00000003-0000-0010-8000-00AA00389B71} -- the standard WAVEFORMATEXTENSIBLE
+    // SubFormat GUID for IEEE float, derived from WAVE_FORMAT_IEEE_FLOAT (3) by
+    // Microsoft's documented GUID-from-format-tag pattern. Defined locally
+    // instead of relying on <mmreg.h>'s KSDATAFORMAT_SUBTYPE_IEEE_FLOAT, which
+    // needs an extra INITGUID dance to actually link -- this way it just works.
+    const GUID kSubtypeIeeeFloat = { 0x00000003, 0x0000, 0x0010, { 0x80, 0x00, 0x00, 0xAA, 0x00, 0x38, 0x9B, 0x71 } };
+}
 
 static int16_t FloatToPcm16(float f)
 {
@@ -58,7 +69,7 @@ void AudioCapture::ThreadProc()
     std::vector<int16_t> pcmScratch;
     const bool isFloat = (m_mixFormat->wFormatTag == WAVE_FORMAT_IEEE_FLOAT) ||
         (m_mixFormat->wFormatTag == WAVE_FORMAT_EXTENSIBLE &&
-         reinterpret_cast<WAVEFORMATEXTENSIBLE*>(m_mixFormat)->SubFormat == KSDATAFORMAT_SUBTYPE_IEEE_FLOAT);
+         IsEqualGUID(reinterpret_cast<WAVEFORMATEXTENSIBLE*>(m_mixFormat)->SubFormat, kSubtypeIeeeFloat));
 
     while (m_running)
     {
